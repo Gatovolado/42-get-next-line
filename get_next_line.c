@@ -1,93 +1,99 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   get_next_line.c                                    :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: casanch2 <casanch2@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/06 12:55:54 by casanch2          #+#    #+#             */
-/*   Updated: 2026/12/01 17:30:18 by casanch2         ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "get_next_line.h"
 
-char	*temp_read(int fd)
+/*
+	Objetivo: devolver el troncho
+	1. bucle: comprueba si hay \n en el troncho
+	1.1 hacer una lectura y guardarlo en el bloquecito
+	1.2 apendizar lo leido al troncho sin leakear
+*/
+#include <stdio.h>
+char *text_read(int fd, char *store)
 {
-	char	*buf;
-	char	*temp;
-	int		n_read;
+	char buf[BUFFER_SIZE + 1];
+	//char *aux;
+	ssize_t bytes;
 
-	temp = ft_calloc(1);
-	buf = ft_calloc(BUFFER_SIZE + 1);
-	if (!buf)
+	while (!ft_strchr(store, '\n')) {
+		bytes = read(fd, buf, BUFFER_SIZE);
+		if (bytes == -1)
+			return (free(store), NULL); // hay que hacer free seguro
+		buf[bytes] = '\0';
+		//aux = store;
+		store = ft_strjoin(store, buf);
+		//free(aux);
+	}
+	return (store);
+}
+/*
+	Objetvito: devolver la linea con el salto de linea si tiene
+	1. encontrar el salto de linea en store
+	2. copiar en line el contenido de store hasta el \n si tiene
+*/
+char *extract_line(char *store)
+{
+	char	*line;
+	int		i;
+	int		len;
+
+	i = 0;
+	len = 0;
+	while (store[len] != '\n' && store[len] != '\0')
+		len++;
+	if (store[len] == '\n')
+		len++;
+	line = malloc(sizeof(char) * (len + 1));
+	if (!line)
 		return (NULL);
-	n_read = 1;
-	while (n_read > 0 && temp && !ft_strchr(temp, '\n'))
+	while (i < len)
 	{
-		n_read = read(fd, buf, BUFFER_SIZE);
-		if (n_read == -1)
-			return (free(buf), free(temp), NULL);
-		buf[n_read] = '\0';
-		temp = ft_strjoin(temp, buf);
+		line[i] = store[i];
+		i++;
 	}
-	return (free(buf), temp);
+	line[i] = '\0';
+	return (line);
 }
-char	*aux_funtion(char *temp, char **recyclebin)
+/*
+	Objetivo: devolver el store con el contenido despues del primer \n
+	1. guardar la direccion del puntero para liberarlo
+	2. apuntar con store a despues del \n
+*/
+char *update_store(char *store)
 {
-	char	*aux;
-
-	aux = temp;
-	temp = ft_strjoin(*recyclebin, aux);
-	free(aux);
-	if (ft_strchr(temp, '\n'))
-		*recyclebin = ft_strdup(ft_strchr(temp, '\n') + 1);
-	if (ft_strchr(temp, '\n'))
-		return (*(ft_strchr(temp, '\n') + 1) = '\0', temp);
-	if (!*temp)
-		temp = *recyclebin;
-	return (*recyclebin = NULL, temp);
-}
-char	*get_line(int fd, char **recyclebin)
-{
-	char	*temp;
-
-	temp = temp_read(fd);
-	if (!*temp && !*recyclebin)
-		return (free(temp), NULL);
-	if (!*recyclebin)
+	char	*newstore;
+	int		len;
+	int		i;
+	
+	len = 0;
+	i = 0;
+	while (store[len] != '\n' && store[len] != '\0')
+		len++;
+	newstore = malloc(sizeof(char) * (ft_strlen(store) - len + 1));
+	while (store[len++])
 	{
-		*recyclebin = ft_calloc((ft_strlen(ft_strchr(temp, '\n'))) + 1);
-		recyclebin[ft_strlen(ft_strchr(temp, '\n')) + 1] = '\0';
-		if (!*recyclebin)
-			return (free(temp), NULL);
+		newstore[i] = store[len];
+		i++;
 	}
-	if (ft_strchr(*recyclebin, '\n') != NULL)
-	{
-		*recyclebin = ft_strjoin(*recyclebin, temp);
-		free(temp);
-		temp = *recyclebin;
-		*recyclebin = ft_strdup(ft_strchr(temp, '\n') + 1);
-		return (*(ft_strchr(temp, '\n') + 1) = '\0', temp);
-	}
-	// temp = ft_strjoin(*recyclebin, temp);
-	// if (ft_strchr(temp, '\n'))
-	// 	*recyclebin = ft_strjoin(*recyclebin, ft_strchr(temp, '\n') + 1);
-	// if (ft_strchr(temp, '\n'))
-	// 	return (*(ft_strchr(temp, '\n') + 1) = '\0', temp);
-	// if (!*temp)
-	// 	temp = *recyclebin;
-	// return (*recyclebin = NULL, temp);
-	return(aux_funtion(temp, recyclebin));
+	newstore[i] = '\0';
+	return (free(store), newstore);
 }
 
-char	*get_next_line(int fd)
+/*
+	Objetivo: Devolver la siguente linea en fd
+	1. leer en bucle hasta encontrar una ocurrencia de \n
+	2. dividir el troncho:
+	2.1 linea debe ser  desde el principio hasta la primera ocurrencia de \n
+	2.2 el static tiene que ser lo demas
+*/
+char *get_next_line(int fd)
 {
-	static char	*recyclebin;
-	char		*str;
+	char *line = NULL;
+	static char *store;
 
-	if (fd < 0 || BUFFER_SIZE < 0)
-		return (NULL);
-	str = get_line(fd, &recyclebin);
-	return (str);
+	store = text_read(fd, store);
+	//line = store; // provisional andamios ---> scafolding
+	//line = extract_line(store);
+	store = update_store(store);
+	line = store; // provisional andamios ---> scafolding
+
+	return (line);
 }
