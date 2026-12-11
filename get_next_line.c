@@ -13,7 +13,8 @@ char *text_read(int fd, char *store)
 	//char *aux;
 	ssize_t bytes;
 
-	while (!ft_strchr(store, '\n')) {
+	while (!(ft_strchr(store, '\n')) && bytes != 0) 
+	{
 		bytes = read(fd, buf, BUFFER_SIZE);
 		if (bytes == -1)
 			return (free(store), NULL); // hay que hacer free seguro
@@ -37,6 +38,8 @@ char *extract_line(char *store)
 
 	i = 0;
 	len = 0;
+	if (store[0] == '\0')
+		return (NULL);
 	while (store[len] != '\n' && store[len] != '\0')
 		len++;
 	if (store[len] == '\n')
@@ -67,7 +70,11 @@ char *update_store(char *store)
 	i = 0;
 	while (store[len] != '\n' && store[len] != '\0')
 		len++;
+	if (!store[len])
+		return (free(store), NULL);
 	newstore = malloc(sizeof(char) * (ft_strlen(store) - len + 1));
+	if (!newstore)
+		return (NULL);
 	while (store[len++])
 	{
 		newstore[i] = store[len];
@@ -89,11 +96,14 @@ char *get_next_line(int fd)
 	char *line = NULL;
 	static char *store;
 
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (NULL);
 	store = text_read(fd, store);
+	if (!store)
+		return (NULL);
 	//line = store; // provisional andamios ---> scafolding
-	//line = extract_line(store);
+	line = extract_line(store);
 	store = update_store(store);
-	line = store; // provisional andamios ---> scafolding
-
+	//line = store; // provisional andamios ---> scafolding
 	return (line);
 }
