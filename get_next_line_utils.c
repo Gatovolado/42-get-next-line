@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line_utils.c                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: casanch2 <casanch2@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/14 12:46:03 by casanch2          #+#    #+#             */
+/*   Updated: 2026/12/14 12:46:03 by casanch2         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "get_next_line.h"
 
 size_t	ft_strlen(const char *str)
@@ -31,7 +43,7 @@ char	*ft_strjoin(char *s1, char const *s2)
 	char	*ptr;
 	size_t	i;
 
-	i = 0;
+	i = -1;
 	if (!s2)
 		return (NULL);
 	if (!s1)
@@ -42,11 +54,8 @@ char	*ft_strjoin(char *s1, char const *s2)
 	ptr = malloc(sizeof(char) * (ft_strlen(s1) + ft_strlen(s2) + 1));
 	if (ptr == NULL)
 		return (NULL);
-	while (s1[i])
-	{
+	while (s1[++i])
 		ptr[i] = s1[i];
-		i++;
-	}
 	i = 0;
 	while (s2[i])
 	{
